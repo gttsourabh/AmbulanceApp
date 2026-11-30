@@ -130,7 +130,7 @@ If you have any questions, concerns, feedback, or complaints regarding this Priv
 - **Organization:** Arvaya Ambulance Tracking System / UVTechSoft
 - **App:** Secure Ambulance (`com.secureambulance`)
 - **Email:** [privacy@arvaya.com](mailto:privacy@arvaya.com) / [support@uvtechsoft.com](mailto:support@uvtechsoft.com)
-- **Helpdesk Phone:** +91 80 1234 5678
+- **Helpdesk Phone:** +91 70260 54447
 - **Website:** [https://arvaya.uvtechsoft.com](https://arvaya.uvtechsoft.com)
 
 ---

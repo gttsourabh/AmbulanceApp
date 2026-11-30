@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Linking,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -15,6 +14,7 @@ import { colors, typography, shadows } from '../../theme';
 import { AppIcon } from '../../icons';
 import Header from '../../components/Header/Header';
 import { HelpScreenSkeleton } from '../../components/Skeleton';
+import { dialSupport, SUPPORT_PHONE_DISPLAY } from '../../config/support';
 
 interface HelpItemProps {
   icon: string;
@@ -48,7 +48,7 @@ const HelpScreen = () => {
   };
 
   const handleContactSupport = () => {
-    console.log('Contact Support');
+    dialSupport();
   };
 
   const handleChat = () => {
@@ -60,7 +60,7 @@ const HelpScreen = () => {
   };
 
   const handleEmergencyCall = () => {
-    Linking.openURL('tel:+918012345678');
+    dialSupport();
   };
 
   const handlePrivacyPolicy = () => {
@@ -214,7 +214,7 @@ const HelpScreen = () => {
                 </View>
 
                 <Text style={styles.phoneNumber} numberOfLines={1}>
-                  +91 80 1234 5678
+                  {SUPPORT_PHONE_DISPLAY}
                 </Text>
               </View>
 

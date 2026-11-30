@@ -20,6 +20,7 @@ import { loginSuccess } from '../../redux/slices/authSlice';
 import { storage } from '../../storage/storage';
 import { STORAGE_KEYS } from '../../storage/storageKeys';
 import { resetToHome } from '../../utils/navigationRef';
+import { dialSupport, SUPPORT_PHONE_DISPLAY } from '../../config/support';
 
 import Button from '../../components/Button/Button';
 import {
@@ -255,8 +256,14 @@ const OtpScreen = () => {
         setInlineError('User not found. No driver account registered with this number.');
         Alert.alert(
           'Driver Not Registered',
-          `No ambulance driver account was found for +91 ${mobileNumber || ''}. Please verify your phone number or contact support.`,
+          `No ambulance driver account was found for +91 ${mobileNumber || ''}. Please verify your phone number or contact support at ${SUPPORT_PHONE_DISPLAY}.`,
           [
+            {
+              text: 'Call Support',
+              onPress: () => {
+                dialSupport();
+              },
+            },
             {
               text: 'Change Number',
               onPress: () => {
