@@ -4,15 +4,18 @@ import {
     Dimensions,
     Image,
     Modal,
+    Platform,
     Pressable,
+    StatusBar,
     StyleSheet,
     Text,
     TouchableOpacity,
     View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppIcon } from '../../icons';
 import ShowImage from '../ShowImage/ShowImage';
+import ZoomableView from '../ZoomableView/ZoomableView';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -38,6 +41,14 @@ const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
 
+    // NOTE: <SafeAreaView> inside a RN <Modal> reports 0 insets on iOS (the modal is a
+    // separate native window), so read insets from the app's provider via the hook instead.
+    const insets = useSafeAreaInsets();
+    const topInset = Math.max(
+        insets.top,
+        Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0,
+    );
+
     // Reset states when a new image or visibility changes
     useEffect(() => {
         if (visible && (imageUrl || filename)) {
@@ -60,7 +71,13 @@ const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                 {/* BACKDROP DISMISS (taps outside dismiss) */}
                 <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
 
-                <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+                <View
+                    style={[
+                        styles.safeArea,
+                        { paddingTop: topInset, paddingBottom: insets.bottom },
+                    ]}
+                    pointerEvents="box-none"
+                >
                     {/* ================= HEADER BAR ================= */}
                     <View style={styles.headerBar}>
                         <View style={styles.headerInfo}>
@@ -95,47 +112,51 @@ const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                     {/* ================= IMAGE VIEWER AREA ================= */}
                     <View style={styles.imageContainer}>
                         {folderName ? (
-                            <ShowImage
-                                folderName={folderName}
-                                filename={filename || imageUrl}
-                                fallbackSource={imageUrl ? { uri: imageUrl } : undefined}
-                                style={styles.image}
-                                resizeMode="contain"
-                                showLoader={true}
-                                loadingIndicatorSize="large"
-                                loadingIndicatorColor="#FFFFFF"
-                                fallbackComponent={
-                                    <View style={styles.errorContainer}>
-                                        <View style={styles.errorIconWrap}>
-                                            <AppIcon
-                                                family="material"
-                                                name="image-broken-variant"
-                                                size={48}
-                                                color="rgba(255,255,255,0.6)"
-                                            />
-                                        </View>
-                                        <Text style={styles.errorTitle}>
-                                            Unable to load image
-                                        </Text>
-                                        <Text style={styles.errorSubtitle}>
-                                            The document image could not be retrieved from the server.
-                                        </Text>
-                                    </View>
-                                }
-                            />
-                        ) : imageUrl && !hasError ? (
-                            <>
-                                <Image
-                                    source={{ uri: imageUrl }}
+                            <ZoomableView key={`${folderName}-${filename || imageUrl}`}>
+                                <ShowImage
+                                    folderName={folderName}
+                                    filename={filename || imageUrl}
+                                    fallbackSource={imageUrl ? { uri: imageUrl } : undefined}
                                     style={styles.image}
                                     resizeMode="contain"
-                                    onLoadStart={() => setIsLoading(true)}
-                                    onLoadEnd={() => setIsLoading(false)}
-                                    onError={() => {
-                                        setIsLoading(false);
-                                        setHasError(true);
-                                    }}
+                                    showLoader={true}
+                                    loadingIndicatorSize="large"
+                                    loadingIndicatorColor="#FFFFFF"
+                                    fallbackComponent={
+                                        <View style={styles.errorContainer}>
+                                            <View style={styles.errorIconWrap}>
+                                                <AppIcon
+                                                    family="material"
+                                                    name="image-broken-variant"
+                                                    size={48}
+                                                    color="rgba(255,255,255,0.6)"
+                                                />
+                                            </View>
+                                            <Text style={styles.errorTitle}>
+                                                Unable to load image
+                                            </Text>
+                                            <Text style={styles.errorSubtitle}>
+                                                The document image could not be retrieved from the server.
+                                            </Text>
+                                        </View>
+                                    }
                                 />
+                            </ZoomableView>
+                        ) : imageUrl && !hasError ? (
+                            <>
+                                <ZoomableView key={imageUrl} showControls={!isLoading}>
+                                    <Image
+                                        source={{ uri: imageUrl }}
+                                        style={styles.image}
+                                        resizeMode="contain"
+                                        onLoadStart={() => setIsLoading(true)}
+                                        onLoadEnd={() => setIsLoading(false)}
+                                        onError={() => {
+                                            setIsLoading(false);
+                                            setHasError(true);
+                                        }}
+                                    />
+                                </ZoomableView>
                                 {isLoading && (
                                     <View style={styles.loaderContainer}>
                                         <ActivityIndicator size="large" color="#FFFFFF" />
@@ -173,11 +194,11 @@ const ImageViewerModal: React.FC<ImageViewerModalProps> = ({
                                 color="rgba(255,255,255,0.7)"
                             />
                             <Text style={styles.hintText}>
-                                Tap anywhere outside to close
+                                Pinch or double-tap to zoom · Tap outside to close
                             </Text>
                         </View>
                     </View>
-                </SafeAreaView>
+                </View>
             </View>
         </Modal>
     );

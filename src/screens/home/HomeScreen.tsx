@@ -95,10 +95,10 @@ const HomeScreen = () => {
             return !isNaN(num) && num > 0;
         };
 
-        if (isValidId(user?.id)) return Number(user.id);
-        if (isValidId(user?.user_id)) return Number(user.user_id);
-        if (isValidId(user?.userId)) return Number(user.userId);
-        if (isValidId(user?.driver_id)) return Number(user.driver_id);
+        if (isValidId(user?.id)) return Number(user?.id);
+        if (isValidId(user?.user_id)) return Number(user?.user_id);
+        if (isValidId(user?.userId)) return Number(user?.userId);
+        if (isValidId(user?.driver_id)) return Number(user?.driver_id);
 
         try {
             const storedUser = await storage.get<any>(STORAGE_KEYS.USER_DATA);

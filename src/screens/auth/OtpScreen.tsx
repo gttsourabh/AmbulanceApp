@@ -28,6 +28,7 @@ import {
   shadows,
   typography,
 } from '../../theme';
+import { AppIcon } from '../../icons';
 
 const OTP_LENGTH = 6;
 const OTP_WINDOW_SECONDS = 600; // 10 minutes window
@@ -469,7 +470,8 @@ const OtpScreen = () => {
               {/* Inline Error Message */}
               {inlineError ? (
                 <View style={styles.inlineErrorContainer}>
-                  <Text style={styles.inlineErrorText}>⚠️ {inlineError}</Text>
+                  <AppIcon family="ionicons" name="warning-outline" size={14} color={colors.danger} style={styles.inlineIcon} />
+                  <Text style={styles.inlineErrorText}>{inlineError}</Text>
                 </View>
               ) : null}
 
@@ -480,6 +482,13 @@ const OtpScreen = () => {
                   isExpired ? styles.timerBadgeExpired : styles.timerBadgeActive,
                 ]}
               >
+                <AppIcon
+                  family="ionicons"
+                  name={isExpired ? 'warning-outline' : 'time-outline'}
+                  size={14}
+                  color={isExpired ? colors.danger : '#315EFF'}
+                  style={styles.inlineIcon}
+                />
                 <Text
                   style={[
                     styles.timerText,
@@ -487,8 +496,8 @@ const OtpScreen = () => {
                   ]}
                 >
                   {isExpired
-                    ? '⚠️ OTP expired (10-min window passed)'
-                    : `⏱️ OTP valid for: ${formatTimer(timer)}`}
+                    ? 'OTP expired (10-min window passed)'
+                    : `OTP valid for: ${formatTimer(timer)}`}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -709,10 +718,17 @@ const styles = StyleSheet.create({
   inlineErrorContainer: {
     marginTop: 8,
     paddingHorizontal: 8,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  inlineIcon: {
+    marginRight: 5,
   },
 
   inlineErrorText: {
+    flexShrink: 1,
     fontSize: typography.fontSize.xs,
     color: colors.danger,
     textAlign: 'center',

@@ -296,13 +296,14 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
                         {/* HELPER HINT FOR BACKGROUND LOCATION */}
                         {isSettingsPrompt && (
                             <View style={styles.settingsHintBox}>
+                                <AppIcon family="ionicons" name="hand-right-outline" size={14} color="#92400E" style={styles.settingsHintIcon} />
                                 {Platform.OS === 'ios' ? (
                                     <Text style={styles.settingsHintText}>
-                                        👉 Tap below to open Settings, choose <Text style={styles.boldText}>Location</Text>, and select <Text style={styles.boldText}>"Always"</Text>.
+                                        Tap below to open Settings, choose <Text style={styles.boldText}>Location</Text>, and select <Text style={styles.boldText}>"Always"</Text>.
                                     </Text>
                                 ) : (
                                     <Text style={styles.settingsHintText}>
-                                        👉 Tap below to open Settings, choose <Text style={styles.boldText}>Permissions</Text> → <Text style={styles.boldText}>Location</Text>, and select <Text style={styles.boldText}>"Allow all the time"</Text>.
+                                        Tap below to open Settings, choose <Text style={styles.boldText}>Permissions</Text> → <Text style={styles.boldText}>Location</Text>, and select <Text style={styles.boldText}>"Allow all the time"</Text>.
                                     </Text>
                                 )}
                             </View>
@@ -311,8 +312,9 @@ const PermissionModal: React.FC<PermissionModalProps> = ({
                         {/* HELPER HINT FOR DEVICE GPS */}
                         {isGpsPrompt && (
                             <View style={styles.settingsHintBox}>
+                                <AppIcon family="ionicons" name="hand-right-outline" size={14} color="#92400E" style={styles.settingsHintIcon} />
                                 <Text style={styles.settingsHintText}>
-                                    👉 Device Location (GPS) is turned off on your phone. Tap below to turn on Location services.
+                                    Device Location (GPS) is turned off on your phone. Tap below to turn on Location services.
                                 </Text>
                             </View>
                         )}
@@ -525,8 +527,15 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         padding: 10,
         marginBottom: 14,
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+    },
+    settingsHintIcon: {
+        marginRight: 6,
+        marginTop: 1,
     },
     settingsHintText: {
+        flex: 1,
         fontFamily: 'GoogleSans-Regular',
         fontSize: 11.5,
         lineHeight: 16,

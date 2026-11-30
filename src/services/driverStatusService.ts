@@ -42,10 +42,10 @@ export async function getEffectiveDriverUserId(
     }
     try {
         const stateUser = store.getState()?.auth?.user;
-        if (isValidId(stateUser?.id)) return Number(stateUser.id);
-        if (isValidId(stateUser?.user_id)) return Number(stateUser.user_id);
-        if (isValidId(stateUser?.userId)) return Number(stateUser.userId);
-        if (isValidId(stateUser?.driver_id)) return Number(stateUser.driver_id);
+        if (isValidId(stateUser?.id)) return Number(stateUser?.id);
+        if (isValidId(stateUser?.user_id)) return Number(stateUser?.user_id);
+        if (isValidId(stateUser?.userId)) return Number(stateUser?.userId);
+        if (isValidId(stateUser?.driver_id)) return Number(stateUser?.driver_id);
     } catch {
         // Redux store not ready
     }

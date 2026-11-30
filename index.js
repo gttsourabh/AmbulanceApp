@@ -2,6 +2,8 @@
  * @format
  */
 
+// Must be first: locks text size so device font-size settings don't affect the app
+import './src/utils/disableFontScaling';
 import { AppRegistry } from 'react-native';
 import { getMessaging, setBackgroundMessageHandler } from '@react-native-firebase/messaging';
 import App from './App';
