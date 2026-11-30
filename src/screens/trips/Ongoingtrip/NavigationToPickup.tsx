@@ -916,7 +916,7 @@ const NavigationToPickup = () => {
                                             selectedRouteType === 'nearest' && styles.routePillTextActive,
                                         ]}
                                     >
-                                        ⭐ Fastest ({primaryRouteInfo?.distanceText || 'Road 1'})
+                                        <AppIcon family="ionicons" name="star" size={10} color="#F59E0B" /> Fastest ({primaryRouteInfo?.distanceText || 'Road 1'})
                                     </Text>
                                 </TouchableOpacity>
 

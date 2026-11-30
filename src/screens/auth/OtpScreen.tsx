@@ -5,6 +5,7 @@ import {
   View,
   TouchableOpacity,
   KeyboardAvoidingView,
+  TouchableWithoutFeedback,
   Platform,
   StatusBar,
   TextInput,
@@ -19,8 +20,6 @@ import { useAppDispatch } from '../../redux/hook';
 import { loginSuccess } from '../../redux/slices/authSlice';
 import { storage } from '../../storage/storage';
 import { STORAGE_KEYS } from '../../storage/storageKeys';
-import { resetToHome } from '../../utils/navigationRef';
-import { dialSupport, SUPPORT_PHONE_DISPLAY } from '../../config/support';
 
 import Button from '../../components/Button/Button';
 import {
@@ -29,6 +28,7 @@ import {
   shadows,
   typography,
 } from '../../theme';
+import { AppIcon } from '../../icons';
 
 const OTP_LENGTH = 6;
 const OTP_WINDOW_SECONDS = 600; // 10 minutes window
@@ -128,6 +128,10 @@ const OtpScreen = () => {
 
     const fcmToken = await getFcmToken();
     const cloudIdToSend = fcmToken || STATIC_CLOUD_ID;
+    if (!fcmToken) {
+      // Backend pushes to this cloud_id, so the static fallback means this device will NOT receive dispatches.
+      console.warn(`⚠️ [FCM] No FCM token on ${Platform.OS}; sending fallback cloud_id "${STATIC_CLOUD_ID}". Notifications will not reach this device.`);
+    }
 
     console.log('Verifying OTP:', {
       mobile_number: mobileNumber,
@@ -185,18 +189,7 @@ const OtpScreen = () => {
           driverTopic,
         });
 
-        // 2. Store in Redux (token, user profile, subscribed channels, userChannel, driverChannel)
-        dispatch(
-          loginSuccess({
-            token,
-            user: userData,
-            subscribedChannels,
-            userChannel: userTopic,
-            driverChannel: driverTopic,
-          }),
-        );
-
-        // 3. Subscribe to FCM topics for live dispatch notifications
+        // 2. Subscribe to FCM topics for live dispatch notifications
         if (driverTopic) {
           subscribeToTopic(driverTopic);
         }
@@ -209,7 +202,7 @@ const OtpScreen = () => {
           }
         }
 
-        // 4. Persist to AsyncStorage for auto-login / session restore
+        // 3. Persist to AsyncStorage for auto-login / session restore
         if (token) {
           await storage.set(STORAGE_KEYS.AUTH_TOKEN, token);
           await storage.set(STORAGE_KEYS.USER_DATA, userData);
@@ -222,7 +215,17 @@ const OtpScreen = () => {
           }
         }
 
-        resetToHome();
+        // 4. Store in Redux LAST. Flipping isAuthenticated makes RootNavigator swap to AppNavigator,
+        //    which mounts Home once. No manual reset here, or Home would mount a second time.
+        dispatch(
+          loginSuccess({
+            token,
+            user: userData,
+            subscribedChannels,
+            userChannel: userTopic,
+            driverChannel: driverTopic,
+          }),
+        );
       } else {
         const errorMsg =
           response?.msg ||
@@ -256,14 +259,8 @@ const OtpScreen = () => {
         setInlineError('User not found. No driver account registered with this number.');
         Alert.alert(
           'Driver Not Registered',
-          `No ambulance driver account was found for +91 ${mobileNumber || ''}. Please verify your phone number or contact support at ${SUPPORT_PHONE_DISPLAY}.`,
+          `No ambulance driver account was found for +91 ${mobileNumber || ''}. Please verify your phone number or contact support.`,
           [
-            {
-              text: 'Call Support',
-              onPress: () => {
-                dialSupport();
-              },
-            },
             {
               text: 'Change Number',
               onPress: () => {
@@ -364,6 +361,7 @@ const OtpScreen = () => {
         backgroundColor={colors.white}
       />
 
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <KeyboardAvoidingView
         style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -472,7 +470,8 @@ const OtpScreen = () => {
               {/* Inline Error Message */}
               {inlineError ? (
                 <View style={styles.inlineErrorContainer}>
-                  <Text style={styles.inlineErrorText}>⚠️ {inlineError}</Text>
+                  <AppIcon family="ionicons" name="warning-outline" size={14} color={colors.danger} style={styles.inlineIcon} />
+                  <Text style={styles.inlineErrorText}>{inlineError}</Text>
                 </View>
               ) : null}
 
@@ -483,6 +482,13 @@ const OtpScreen = () => {
                   isExpired ? styles.timerBadgeExpired : styles.timerBadgeActive,
                 ]}
               >
+                <AppIcon
+                  family="ionicons"
+                  name={isExpired ? 'warning-outline' : 'time-outline'}
+                  size={14}
+                  color={isExpired ? colors.danger : '#315EFF'}
+                  style={styles.inlineIcon}
+                />
                 <Text
                   style={[
                     styles.timerText,
@@ -490,8 +496,8 @@ const OtpScreen = () => {
                   ]}
                 >
                   {isExpired
-                    ? '⚠️ OTP expired (10-min window passed)'
-                    : `⏱️ OTP valid for: ${formatTimer(timer)}`}
+                    ? 'OTP expired (10-min window passed)'
+                    : `OTP valid for: ${formatTimer(timer)}`}
                 </Text>
               </View>
             </TouchableOpacity>
@@ -560,6 +566,7 @@ const OtpScreen = () => {
           </View>
         </View>
       </KeyboardAvoidingView>
+      </TouchableWithoutFeedback>
     </SafeAreaView>
   );
 };
@@ -711,10 +718,17 @@ const styles = StyleSheet.create({
   inlineErrorContainer: {
     marginTop: 8,
     paddingHorizontal: 8,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  inlineIcon: {
+    marginRight: 5,
   },
 
   inlineErrorText: {
+    flexShrink: 1,
     fontSize: typography.fontSize.xs,
     color: colors.danger,
     textAlign: 'center',

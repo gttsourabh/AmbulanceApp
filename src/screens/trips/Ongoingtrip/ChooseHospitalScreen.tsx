@@ -476,13 +476,20 @@ const ChooseHospitalScreen = () => {
                                     activeOpacity={0.75}
                                     onPress={() => setSelectedCityFilter(city)}
                                 >
+                                    <AppIcon
+                                        family="ionicons"
+                                        name={city === 'All' ? 'globe-outline' : 'location-outline'}
+                                        size={12}
+                                        color={isSelected ? colors.primary : colors.textSecondary}
+                                        style={styles.cityChipIcon}
+                                    />
                                     <Text
                                         style={[
                                             styles.cityChipText,
                                             isSelected && styles.activeCityChipText,
                                         ]}
                                     >
-                                        {city === 'All' ? '🌐 All SeCURE Hospitals' : `📍 ${city}`} ({count})
+                                        {city === 'All' ? 'All SeCURE Hospitals' : city} ({count})
                                     </Text>
                                 </TouchableOpacity>
                             );
@@ -1114,6 +1121,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     cityChip: {
+        flexDirection: 'row',
+        alignItems: 'center',
         paddingHorizontal: 12,
         paddingVertical: 5,
         borderRadius: 16,
@@ -1124,6 +1133,9 @@ const styles = StyleSheet.create({
     activeCityChip: {
         backgroundColor: colors.primaryLight,
         borderColor: colors.primary,
+    },
+    cityChipIcon: {
+        marginRight: 4,
     },
     cityChipText: {
         fontFamily: typography.fontFamily.semiBold,

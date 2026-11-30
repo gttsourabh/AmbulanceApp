@@ -6,6 +6,8 @@ import {
     TextInput,
     TouchableOpacity,
     KeyboardAvoidingView,
+    TouchableWithoutFeedback,
+    Keyboard,
     Platform,
     StatusBar,
     Image,
@@ -13,6 +15,7 @@ import {
     FlatList,
     ActivityIndicator,
     Alert,
+    ImageSourcePropType,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -23,7 +26,7 @@ type Country = {
     code: string;
     name: string;
     callingCode: string;
-    flag: string;
+    flag: ImageSourcePropType;
 };
 
 const COUNTRIES: Country[] = [
@@ -31,61 +34,61 @@ const COUNTRIES: Country[] = [
         code: 'IN',
         name: 'India',
         callingCode: '91',
-        flag: '🇮🇳',
+        flag: require('../../assets/images/flags/in.png'),
     },
     {
         code: 'US',
         name: 'United States',
         callingCode: '1',
-        flag: '🇺🇸',
+        flag: require('../../assets/images/flags/us.png'),
     },
     {
         code: 'GB',
         name: 'United Kingdom',
         callingCode: '44',
-        flag: '🇬🇧',
+        flag: require('../../assets/images/flags/gb.png'),
     },
     {
         code: 'AE',
         name: 'United Arab Emirates',
         callingCode: '971',
-        flag: '🇦🇪',
+        flag: require('../../assets/images/flags/ae.png'),
     },
     {
         code: 'AU',
         name: 'Australia',
         callingCode: '61',
-        flag: '🇦🇺',
+        flag: require('../../assets/images/flags/au.png'),
     },
     {
         code: 'CA',
         name: 'Canada',
         callingCode: '1',
-        flag: '🇨🇦',
+        flag: require('../../assets/images/flags/ca.png'),
     },
     {
         code: 'DE',
         name: 'Germany',
         callingCode: '49',
-        flag: '🇩🇪',
+        flag: require('../../assets/images/flags/de.png'),
     },
     {
         code: 'FR',
         name: 'France',
         callingCode: '33',
-        flag: '🇫🇷',
+        flag: require('../../assets/images/flags/fr.png'),
     },
     {
         code: 'SG',
         name: 'Singapore',
         callingCode: '65',
-        flag: '🇸🇬',
+        flag: require('../../assets/images/flags/sg.png'),
     },
     {
         code: 'SA',
         name: 'Saudi Arabia',
         callingCode: '966',
-        flag: '🇸🇦',
+        flag: require('../../assets/images/flags/sa.png'),
     },
 ];
 
@@ -180,6 +183,7 @@ const LoginScreen = () => {
             {isPageLoading ? (
                 <LoginScreenSkeleton />
             ) : (
+                <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
                 <KeyboardAvoidingView
                     style={styles.keyboardView}
                     behavior={
@@ -216,9 +220,11 @@ const LoginScreen = () => {
                                         setCountryPickerVisible(true)
                                     }
                                 >
-                                    <Text style={styles.flag}>
-                                        {selectedCountry.flag}
-                                    </Text>
+                                    <Image
+                                        source={selectedCountry.flag}
+                                        style={styles.flag}
+                                        resizeMode="cover"
+                                    />
 
                                     <Text
                                         style={
@@ -312,6 +318,7 @@ const LoginScreen = () => {
 
 
                 </KeyboardAvoidingView>
+                </TouchableWithoutFeedback>
             )}
 
             {/* =========================
@@ -375,13 +382,13 @@ const LoginScreen = () => {
                                             )
                                         }
                                     >
-                                        <Text
+                                        <Image
+                                            source={item.flag}
                                             style={
                                                 styles.countryFlag
                                             }
-                                        >
-                                            {item.flag}
-                                        </Text>
+                                            resizeMode="cover"
+                                        />
 
                                         <Text
                                             style={
@@ -499,8 +506,9 @@ const styles = StyleSheet.create({
     },
 
     flag: {
-        fontSize: 21,
-        lineHeight: 26,
+        width: 26,
+        height: 18,
+        borderRadius: 3,
         marginRight: 8,
     },
 
@@ -533,8 +541,10 @@ const styles = StyleSheet.create({
          */
         height: '100%',
 
+        minWidth: 0,
         fontSize: 18,
-        lineHeight: 22,
+        // iOS TextInput clips/misaligns text when lineHeight is set
+        ...(Platform.OS === 'android' ? { lineHeight: 22 } : null),
 
         color: '#1E293B',
         fontWeight: '500',
@@ -688,8 +698,10 @@ const styles = StyleSheet.create({
     },
 
     countryFlag: {
-        fontSize: 22,
-        width: 45,
+        width: 30,
+        height: 20,
+        borderRadius: 3,
+        marginRight: 16,
     },
 
     countryName: {

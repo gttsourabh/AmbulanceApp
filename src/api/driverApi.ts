@@ -1,6 +1,8 @@
 import axiosInstance from './axiosInstance';
 import { normalizeDriverProfile } from '../utils/imageUtils';
 import { store } from '../redux/store';
+import { storage } from '../storage/storage';
+import { STORAGE_KEYS } from '../storage/storageKeys';
 
 export type TripNavigationType = 'np' | 'ph';
 
@@ -103,10 +105,10 @@ export const updateDriverOnlineStatus = async (
     if (!effectiveUserId) {
         try {
             const stateUser = store.getState()?.auth?.user;
-            if (isValidId(stateUser?.id)) effectiveUserId = Number(stateUser.id);
-            else if (isValidId(stateUser?.user_id)) effectiveUserId = Number(stateUser.user_id);
-            else if (isValidId(stateUser?.userId)) effectiveUserId = Number(stateUser.userId);
-            else if (isValidId(stateUser?.driver_id)) effectiveUserId = Number(stateUser.driver_id);
+            if (isValidId(stateUser?.id)) effectiveUserId = Number(stateUser?.id);
+            else if (isValidId(stateUser?.user_id)) effectiveUserId = Number(stateUser?.user_id);
+            else if (isValidId(stateUser?.userId)) effectiveUserId = Number(stateUser?.userId);
+            else if (isValidId(stateUser?.driver_id)) effectiveUserId = Number(stateUser?.driver_id);
         } catch {
             // ignore
         }
@@ -117,9 +119,40 @@ export const updateDriverOnlineStatus = async (
             ? Boolean(payload.is_online)
             : (payload.isOnline !== undefined ? Boolean(payload.isOnline) : true);
 
-    const lat = typeof payload.lat === 'number' ? payload.lat : (typeof payload.latitude === 'number' ? payload.latitude : 0);
-    const lng = typeof payload.lng === 'number' ? payload.lng : (typeof payload.longitude === 'number' ? payload.longitude : 0);
-    const currAddress = payload.curr_address ?? payload.address ?? '';
+    const isValidCoord = (v: any): v is number => typeof v === 'number' && !isNaN(v) && v !== 0;
+
+    let lat: number | null = isValidCoord(payload.lat) ? payload.lat : (isValidCoord(payload.latitude) ? payload.latitude : null);
+    let lng: number | null = isValidCoord(payload.lng) ? payload.lng : (isValidCoord(payload.longitude) ? payload.longitude : null);
+    let currAddress = payload.curr_address ?? payload.address ?? '';
+
+    // Backend rejects falsy lat/lng (0) with "Parameter Missing" — fall back to last known location
+    if (lat === null || lng === null) {
+        try {
+            const stored = await storage.get<{ lat: number; lng: number }>(STORAGE_KEYS.LAST_DRIVER_LOCATION);
+            if (isValidCoord(stored?.lat) && isValidCoord(stored?.lng)) {
+                lat = stored!.lat;
+                lng = stored!.lng;
+            }
+        } catch {
+            // ignore
+        }
+    }
+    if (!currAddress) {
+        try {
+            currAddress = (await storage.get<string>(STORAGE_KEYS.LAST_DRIVER_ADDRESS)) || '';
+        } catch {
+            // ignore
+        }
+    }
+
+    if (!effectiveUserId || lat === null || lng === null) {
+        console.warn('⚠️ [updateDriverOnlineStatus] Skipping call — missing required param', {
+            userId: effectiveUserId,
+            lat,
+            lng,
+        });
+        return { data: { success: false, message: 'Parameter Missing (client-side: userId/lat/lng unavailable)' } } as any;
+    }
 
     // Exactly matching backend: `let {lat, lng, userId, isOnline} = req.body`
     const finalPayload = {
