@@ -15,3 +15,4 @@ export { default as GpsInfoModal } from './Modal/GpsInfoModal';
 export * from './Modal/GpsInfoModal';
 export { default as ShowImage, fetchImageBase64, extractFilename } from './ShowImage/ShowImage';
 export * from './ShowImage/ShowImage';
+export { default as SupportContactCard } from './SupportContactCard/SupportContactCard';

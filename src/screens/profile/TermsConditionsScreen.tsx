@@ -10,6 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, typography } from '../../theme';
 import { AppIcon } from '../../icons';
 import Header from '../../components/Header/Header';
+import SupportContactCard from '../../components/SupportContactCard/SupportContactCard';
 
 interface TermsSection {
     icon: string;
@@ -196,6 +197,12 @@ const TermsConditionsScreen = () => {
                         )}
                     </View>
                 ))}
+
+                {/* Help & Support Contact */}
+                <SupportContactCard
+                    title="9. Help & Support Contact"
+                    description="If you have any questions or need assistance regarding these Terms & Conditions or driver operations, please contact our helpline (for help and support purposes only):"
+                />
 
                 {/* Footer copyright */}
                 <View style={styles.footerContainer}>
